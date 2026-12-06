@@ -998,6 +998,7 @@ declare module 'hold-lamp' {
 
     push(value: any): QueueParam
     shift(): any
+    shiftItem(): QueueParam
     first(): number
     last(): number
     remove(item: QueueParam): void

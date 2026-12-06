@@ -102,6 +102,21 @@ describe('Color.js', () => {
       expect(color.b).toBe(128)
     })
 
+    it('correctly parses an rgb string with decimals', () => {
+      const color = new Color('rgb(127.5, 0, 0)')
+      expect(color.toHex()).toBe('#800000')
+    })
+
+    it('correctly parses an rgb string with percentages', () => {
+      const color = new Color('rgb(50%, 0%, 100%)')
+      expect(color.toHex()).toBe('#8000ff')
+    })
+
+    it('correctly parses an rgb string with spaces', () => {
+      const color = new Color('rgb(0, 128, 255)')
+      expect(color.toHex()).toBe('#0080ff')
+    })
+
     it('correclty parses a 3 digit hex string', () => {
       color = new Color('#f06')
       expect(color.r).toBe(255)

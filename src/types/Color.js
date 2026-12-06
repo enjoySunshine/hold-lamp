@@ -236,7 +236,10 @@ export default class Color {
         const [_a, _b, _c] = rgb
           .exec(noWhitespace)
           .slice(1, 4)
-          .map((v) => parseInt(v))
+          .map((v) => {
+            const component = parseFloat(v)
+            return v.endsWith('%') ? (component * 255) / 100 : component
+          })
         Object.assign(this, { _a, _b, _c, _d: 0, space: 'rgb' })
       } else if (isHex.test(a)) {
         const hexParse = (v) => parseInt(v, 16)

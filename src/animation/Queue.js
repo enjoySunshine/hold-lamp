@@ -59,4 +59,23 @@ export default class Queue {
     this._last = this._first ? this._last : null
     return remove.value
   }
+
+  // Removes the first item and returns the item itself instead of its
+  // value, so it can be re-queued without losing its identity. Handles
+  // handed out by push() therefore stay valid across a re-queue.
+  shiftItem() {
+    // Check if we have an item
+    const remove = this._first
+    if (!remove) return null
+
+    // If we do, remove it and relink things
+    this._first = remove.next
+    if (this._first) this._first.prev = null
+    this._last = this._first ? this._last : null
+
+    // Detach the item so it can be pushed back cleanly
+    remove.prev = null
+    remove.next = null
+    return remove
+  }
 }

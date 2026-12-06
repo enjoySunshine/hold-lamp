@@ -67,16 +67,21 @@ const Animator = {
       // to the end of the queue immediately! (bad timeouts!!! [sarcasm])
       let nextTimeout = null
       const lastTimeout = Animator.timeouts.last()
-      while ((nextTimeout = Animator.timeouts.shift())) {
-        // Run the timeout if its time, or push it to the end
-        if (now >= nextTimeout.time) {
-          nextTimeout.run()
+      while ((nextTimeout = Animator.timeouts.shiftItem())) {
+        const timeout = nextTimeout.value
+
+        // Run the timeout if its time, or push it to the end. Re-queueing
+        // the item itself keeps the handle returned by timeout() pointing
+        // at the live entry, so clearTimeout() still works after a frame
+        // came and went.
+        if (now >= timeout.time) {
+          timeout.run()
         } else {
           Animator.timeouts.push(nextTimeout)
         }
 
         // If we hit the last item, we should stop shifting out more items
-        if (nextTimeout === lastTimeout) break
+        if (timeout === lastTimeout) break
       }
 
       // Run all of the animation frames

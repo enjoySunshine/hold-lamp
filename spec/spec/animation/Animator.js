@@ -26,6 +26,21 @@ describe('Animator.js', () => {
       jasmine.RequestAnimationFrame.tick()
       expect(spy).toHaveBeenCalled()
     })
+
+    it('calls the function only once when it is due', () => {
+      var spy = jasmine.createSpy('tester')
+      Animator.timeout(spy, 1000)
+
+      // The first frame comes before the timeout is due and re-queues it
+      jasmine.RequestAnimationFrame.tick()
+      expect(spy).not.toHaveBeenCalled()
+
+      jasmine.RequestAnimationFrame.tick(2000)
+      expect(spy).toHaveBeenCalledTimes(1)
+
+      jasmine.RequestAnimationFrame.tick(2000)
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('cancelTimeout()', () => {
@@ -36,6 +51,20 @@ describe('Animator.js', () => {
 
       expect(spy).not.toHaveBeenCalled()
       jasmine.RequestAnimationFrame.tick(100)
+      expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('cancels a timeout with its handle after a frame re-queued it', () => {
+      var spy = jasmine.createSpy('tester')
+      var id = Animator.timeout(spy, 1000)
+
+      // The first frame comes before the timeout is due and re-queues it.
+      // The handle must still point at the live entry afterwards.
+      jasmine.RequestAnimationFrame.tick()
+      expect(spy).not.toHaveBeenCalled()
+
+      Animator.clearTimeout(id)
+      jasmine.RequestAnimationFrame.tick(2000)
       expect(spy).not.toHaveBeenCalled()
     })
   })

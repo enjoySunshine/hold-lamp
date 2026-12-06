@@ -104,4 +104,38 @@ describe('Queue.js', function () {
       expect(val).toBe(1)
     })
   })
+
+  describe('shiftItem ()', function () {
+    it('returns null if queue is empty', function () {
+      var queue = new Queue()
+      expect(queue.shiftItem()).toBe(null)
+    })
+
+    it('returns the first item itself and removes it', function () {
+      var queue = new Queue()
+      var item = queue.push(1)
+      queue.push(2)
+
+      var removed = queue.shiftItem()
+
+      expect(removed).toBe(item)
+      expect(removed.value).toBe(1)
+      expect(removed.next).toBe(null)
+      expect(removed.prev).toBe(null)
+      expect(queue.first()).toBe(2)
+      expect(queue.last()).toBe(2)
+    })
+
+    it('keeps the item valid for remove() after being re-queued', function () {
+      var queue = new Queue()
+      var item = queue.push(1)
+      queue.push(2)
+
+      queue.push(queue.shiftItem())
+      queue.remove(item)
+
+      expect(queue.first()).toBe(2)
+      expect(queue.last()).toBe(2)
+    })
+  })
 })
